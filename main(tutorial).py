@@ -93,24 +93,34 @@ def check_button(message):
 
     #2.learn about jesus christ
     elif message.text == "I want to know more about jesus christ":
-        response = """Who is Jesus Christ?
+        response = """Who is Jesus? Understanding the Path to Peace
+1. The Universal Reality
 
-Jesus Christ is the Son of God who came to earth to save humanity from sin. Key beliefs about Jesus:
+Regardless of our background, wealth, or status, every human being faces the same ultimate question: What happens after we die? The Bible promises a place of eternal peace called Heaven, but it also explains why we are currently separated from it.
 
-• He is fully God and fully man
-• He lived a sinless life
-• He died on the cross for our sins
-• He rose from the dead on the third day
-• He offers eternal life to all who believe in Him
+2. The Problem: Sin and Separation
+God created us for fellowship, but we chose our own path. This "sin" isn't just doing bad things; it is a heart of independence from God. Because God is perfectly Holy, He cannot allow sin into His presence. Romans 6:23 warns us that "the wages of sin is death." On our own, we are lost.
 
-"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life." - John 3:16
+3. The Solution: The Sacrifice of Jesus
+Since we could not reach up to God, God reached down to us. Jesus Christ, being fully God and fully man, lived the perfect life we couldn't live. He then took our place on the cross.
+His Suffering: He took our shame and pain.
+His Death: He paid our "legal debt" to God's justice.
+His Resurrection: He rose from the dead, proving He has the power to give us new life.
 
-Would you like to know more about His teachings?"""
+4. How Should We Respond?
+Knowing about Jesus is not the same as knowing Him. To have a relationship with Him and the assurance of Heaven, the Bible suggests three steps:
+Repent: Turn away from living for yourself and turn toward God.
+Believe: Trust that Jesus’ death was for you personally.
+Receive: Accept the free gift of salvation. It isn't earned by good works; it is received by faith.
+
+A Simple Prayer to Start:
+"Lord Jesus, I know that I am a sinner and I need Your forgiveness. I believe You died for my sins and rose from the dead. I turn from my sins and invite You into my heart to be my Lord and Savior. Amen."
+"""
         bot.send_message(message.chat.id, response)
     
     #3.accept jesus christ
     elif message.text == "I want to accept jesus christ as lord and my savior":
-        response = """How to Accept Jesus as Your Lord and Savior:
+        response = """How to Accept Jesus as Your Lord and Savior:s
 
 1. Admit you are a sinner (Romans 3:23)
 2. Believe Jesus died for your sins (John 3:16)
@@ -154,12 +164,5 @@ Would you like a specific plan or have questions?"""
     else:
         bot.send_message(message.chat.id, "I don't understand. Please press one of the buttons below or use /start to see options.", reply_markup=reply_keyboard)
 
-# @bot.message_handler(commands=['Greet'])
-# def greet(message):
-#     bot.send_message(message.chat.id, "Greetings! How are you today? I'm here to help you on your spiritual journey.")
-
-# @bot.message_handler(commands=['Hello'])
-# def hello(message):
-#     bot.send_message(message.chat.id, "Hello! How can I assist you today? You can use /help to see what I can do.")
-
+#start the bot
 bot.polling()
