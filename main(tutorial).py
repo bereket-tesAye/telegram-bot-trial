@@ -7,6 +7,19 @@ from telebot.types import ReplyKeyboardMarkup
 API_KEY = "8391647936:AAEMgHbsLG0UqbSnpiU7x0Vl2zqmCvAJcm0"
 bot = telebot.TeleBot(API_KEY)
 
+MENTOR_CHAT_ID = "5400503163"
+waiting_for_mentor_username = {}
+
+# Add this function to your existing code (anywhere after bot = telebot.TeleBot(API_KEY))
+
+@bot.message_handler(commands=['getmyid'])
+def get_my_id(message):
+    # This function is called when YOU message /getmyid to your bot
+    chat_id = message.chat.id
+    bot.send_message(chat_id, f"Your Chat ID is: `{chat_id}`", parse_mode='Markdown')
+    print(f"📱 YOUR Chat ID: {chat_id}")
+    print("⚠️ Copy this number and update MENTOR_CHAT_ID variable!")
+
 #create reply keyboard
 reply_keyboard = ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
 
@@ -27,7 +40,10 @@ bot.set_my_commands([
     telebot.types.BotCommand('start', 'Start the bot'),
     telebot.types.BotCommand('help', 'Learn what this bot can do'),
     telebot.types.BotCommand('chat_history', 'View chat history'),
+    telebot.types.BotCommand('yes', 'I would like a mentor\'s guidance '),
+    telebot.types.BotCommand('no', 'I do not need a mentor\'s guidance'),
 ])
+
 
 #Welcome page on the bot
 @bot.message_handler(commands=['start'])
@@ -45,7 +61,94 @@ What can this bot do?
     #this will reply keyboard menu
     bot.reply_to(message, welcome_text, reply_markup=reply_keyboard)
 
-#help function
+#assign a mentor funcition - this will give you your chat id and add it on top "MENTOR_CHAT_ID" variable
+# Add this function anywhere after 'bot = telebot.TeleBot(API_KEY)' but before 'bot.polling()'
+
+# @bot.message_handler(commands=['getmyid'])
+# def get_my_id(message):
+#     """
+#     Temporary function to get your Chat ID.
+#     Send /getmyid to your bot and it will reply with your Chat ID.
+#     """
+#     chat_id = message.chat.id
+#     user_id = message.from_user.id
+#     username = message.from_user.username or "No username"
+    
+#     # Send to you in Telegram
+#     response = f"""✅ *Your Telegram Info:*
+
+# 📱 *Chat ID:* `{chat_id}`
+# 👤 *User ID:* `{user_id}`
+# 📛 *Username:* @{username}
+# 👋 *Name:* {message.from_user.first_name} {message.from_user.last_name or ''}
+
+# *Copy the Chat ID number and update MENTOR_CHAT_ID variable!*"""
+    
+#     bot.send_message(chat_id, response, parse_mode='Markdown')
+    
+#     # Also print to terminal
+#     print("\n" + "="*50)
+#     print("📱 YOUR CHAT ID FOUND!")
+#     print(f"Chat ID: {chat_id}")
+#     print(f"User ID: {user_id}")
+#     print(f"Username: @{username}")
+#     print("="*50)
+#     print("⚠️ Copy the Chat ID number above and update:")
+#     print("MENTOR_CHAT_ID =", chat_id)
+#     print("="*50 + "\n")
+    
+#     return chat_id
+
+
+@bot.message_handler(commands=['yes'])
+def start_mentor_request(message):
+    bot.send_message(message.chat.id, """Thank you for your interest in receiving mentorship!
+Please enter your telegram username🙏""")
+    
+    # Mark this user as waiting for username
+    waiting_for_mentor_username[message.chat.id] = True
+
+
+@bot.message_handler(func=lambda message: message.chat.id in waiting_for_mentor_username)
+def assign_mentor(message):
+    username = message.text.strip()  #get username from user input
+
+    #validate username by adding @
+    if not username.startswith('@'):
+        username = '@' + username
+
+    #basic validation for username length and spaces
+    if len(username) < 4 or ' ' in username:
+        bot.send_message(message.chat.id, "❌ Please enter a valid Telegram username (without spaces, at least 3 characters).\n\nExample: @username or just username")
+        return
+
+    try:
+        mentor_message = f"""📩 NEW CONNECTION REQUEST
+
+    👤 Username: {username}
+    🆔 User ID: {message.chat.id}
+    ⏰ Time: {message.date}
+
+    📝 Please contact them!"""
+            
+        bot.send_message(MENTOR_CHAT_ID, mentor_message)
+            
+            # Confirm to user
+        bot.send_message(message.chat.id, f"✅ Great! A mentor will reach out to you soon at {username}. God bless! 🙏")
+        
+    except Exception as e:
+        bot.send_message(message.chat.id, f"❌ Error: {str(e)}")
+    
+    # Remove from waiting list
+    if message.chat.id in waiting_for_mentor_username:
+        del waiting_for_mentor_username[message.chat.id]
+        
+#no mentor needed function
+@bot.message_handler(commands=['no'])
+def no_mentor(message):
+    bot.send_message(message.chat.id, "No problem! Feel free to explore the resources here at your own pace. If you ever need guidance, we're here for you. God bless! 🙏" )
+
+#help/about command    
 @bot.message_handler(commands=['help', 'about'])
 def show_help(message):
     help_text = """🤖 What can this bot do?
@@ -81,6 +184,8 @@ def chat_history(message):
                         "It will be available soon! In the meantime, " \
                         "you can start a new conversation."
     bot.send_message(message.chat.id, chat_history_text)
+
+ 
 
 #buttons to handle different user choices
 @bot.message_handler(func=lambda message: True)
@@ -120,7 +225,7 @@ A Simple Prayer to Start:
     
     #3.accept jesus christ
     elif message.text == "I want to accept jesus christ as lord and my savior":
-        response = """How to Accept Jesus as Your Lord and Savior:s
+        response = """How to Accept Jesus as Your Lord and Savior:
 
 1. Admit you are a sinner (Romans 3:23)
 2. Believe Jesus died for your sins (John 3:16)
@@ -128,11 +233,21 @@ A Simple Prayer to Start:
 4. Pray to accept Him
 
 Sample Prayer:
-"Dear Jesus, I believe you are the Son of God. I confess my sins and ask for your forgiveness. I accept you as my Lord and Savior. Thank you for dying for me and giving me eternal life. Amen."
+    "Lord Jesus, I know that I am a sinner and I need Your forgiveness. I believe You died for my sins and rose from the dead. I turn from my sins and invite You into my heart to be my Lord and Savior. Amen."
 
-Would you like to pray this prayer now?"""
-        bot.send_message(message.chat.id, response)
+Would you like to pray this prayer now?
+If you have prayed this prayer, welcome to the family of God!
     
+would you like some guidance on what to do next?
+/yes - I would like a mentor's guidance
+/no - I do not need a mentor's guidance
+"""
+        bot.send_message(message.chat.id, response)
+        if message.text == "yes":
+            assign_mentor(message)
+        elif message.text == "no":
+            no_mentor(message)
+
     #4.bible study plan
     elif message.text == "I want bible study plan":
         response = """Bible Study Plan Suggestions:
