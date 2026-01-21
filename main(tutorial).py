@@ -4,7 +4,7 @@ import telebot
 from telebot.types import ReplyKeyboardMarkup
 
 #api key token
-API_KEY = "8391647936:AAEMgHbsLG0UqbSnpiU7x0Vl2zqmCvAJcm0"
+API_KEY = os.getenv("TELEGRAM_BOT_TOKEN")
 bot = telebot.TeleBot(API_KEY)
 
 MENTOR_CHAT_ID = "5400503163"
@@ -247,6 +247,27 @@ would you like some guidance on what to do next?
             assign_mentor(message)
         elif message.text == "no":
             no_mentor(message)
+            response = """Bible Study Plan Suggestions:
+
+📖 For Beginners:
+1. Start with the Gospel of John
+2. Read Psalms for encouragement
+3. Study the Book of Romans
+
+📖 30-Day Plan:
+• Days 1-7: Gospel of Mark
+• Days 8-15: Psalms 1-30
+• Days 16-23: Book of Acts
+• Days 24-30: Philippians & James
+
+📖 Topics to Study:
+• Love (1 Corinthians 13)
+• Faith (Hebrews 11)
+• Prayer (Matthew 6:5-15)
+• Salvation (Ephesians 2:8-9)
+
+Would you like a specific plan or have questions?"""
+        bot.send_message(message.chat.id, response)
 
     #4.bible study plan
     elif message.text == "I want bible study plan":
