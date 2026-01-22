@@ -1,29 +1,24 @@
 import os
-import string
 import telebot
 from telebot.types import ReplyKeyboardMarkup
 
-#api key token
+# FIX 1: Either hardcode token OR set environment variable
+# Option A: Hardcode (temporarily)
+
+# Option B: Use environment variable (if set)
 API_KEY = os.getenv("TELEGRAM_BOT_TOKEN")
+
 bot = telebot.TeleBot(API_KEY)
 
-MENTOR_CHAT_ID = "5400503163"
+# FIX 2: MENTOR_CHAT_ID should be integer, not string
+MENTOR_CHAT_ID = 5400503163  # Remove quotes
+
 waiting_for_mentor_username = {}
 
-# Add this function to your existing code (anywhere after bot = telebot.TeleBot(API_KEY))
-
-@bot.message_handler(commands=['getmyid'])
-def get_my_id(message):
-    # This function is called when YOU message /getmyid to your bot
-    chat_id = message.chat.id
-    bot.send_message(chat_id, f"Your Chat ID is: `{chat_id}`", parse_mode='Markdown')
-    print(f"📱 YOUR Chat ID: {chat_id}")
-    print("⚠️ Copy this number and update MENTOR_CHAT_ID variable!")
-
-#create reply keyboard
+# create reply keyboard
 reply_keyboard = ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
 
-#add the buttons
+# add the buttons
 reply_keyboard.add(
     "I want someone to talk to",
     "I want to know more about jesus christ",
@@ -32,7 +27,7 @@ reply_keyboard.add(
     "I pressed it by mistake"
 )
 
-#counseling bot replacement
+# counseling bot replacement
 counseling_bot = "t.me/AASTU_Anony_Counseling_bot" 
 
 # Set up bot commands menu in Telegram
@@ -44,8 +39,7 @@ bot.set_my_commands([
     telebot.types.BotCommand('no', 'I do not need a mentor\'s guidance'),
 ])
 
-
-#Welcome page on the bot
+# Welcome page on the bot
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     welcome_text = """🙏 Welcome to AASTU Evang Mobilizers Team Bot!
@@ -58,47 +52,8 @@ What can this bot do?
 
 👇 Or choose an option below:"""
     
-    #this will reply keyboard menu
+    # this will reply keyboard menu
     bot.reply_to(message, welcome_text, reply_markup=reply_keyboard)
-
-#assign a mentor funcition - this will give you your chat id and add it on top "MENTOR_CHAT_ID" variable
-# Add this function anywhere after 'bot = telebot.TeleBot(API_KEY)' but before 'bot.polling()'
-
-# @bot.message_handler(commands=['getmyid'])
-# def get_my_id(message):
-#     """
-#     Temporary function to get your Chat ID.
-#     Send /getmyid to your bot and it will reply with your Chat ID.
-#     """
-#     chat_id = message.chat.id
-#     user_id = message.from_user.id
-#     username = message.from_user.username or "No username"
-    
-#     # Send to you in Telegram
-#     response = f"""✅ *Your Telegram Info:*
-
-# 📱 *Chat ID:* `{chat_id}`
-# 👤 *User ID:* `{user_id}`
-# 📛 *Username:* @{username}
-# 👋 *Name:* {message.from_user.first_name} {message.from_user.last_name or ''}
-
-# *Copy the Chat ID number and update MENTOR_CHAT_ID variable!*"""
-    
-#     bot.send_message(chat_id, response, parse_mode='Markdown')
-    
-#     # Also print to terminal
-#     print("\n" + "="*50)
-#     print("📱 YOUR CHAT ID FOUND!")
-#     print(f"Chat ID: {chat_id}")
-#     print(f"User ID: {user_id}")
-#     print(f"Username: @{username}")
-#     print("="*50)
-#     print("⚠️ Copy the Chat ID number above and update:")
-#     print("MENTOR_CHAT_ID =", chat_id)
-#     print("="*50 + "\n")
-    
-#     return chat_id
-
 
 @bot.message_handler(commands=['yes'])
 def start_mentor_request(message):
@@ -108,32 +63,33 @@ Please enter your telegram username🙏""")
     # Mark this user as waiting for username
     waiting_for_mentor_username[message.chat.id] = True
 
-
 @bot.message_handler(func=lambda message: message.chat.id in waiting_for_mentor_username)
 def assign_mentor(message):
-    username = message.text.strip()  #get username from user input
+    username = message.text.strip()  # get username from user input
 
-    #validate username by adding @
+    # validate username by adding @
     if not username.startswith('@'):
         username = '@' + username
 
-    #basic validation for username length and spaces
+    # basic validation for username length and spaces
     if len(username) < 4 or ' ' in username:
         bot.send_message(message.chat.id, "❌ Please enter a valid Telegram username (without spaces, at least 3 characters).\n\nExample: @username or just username")
         return
 
     try:
+        # FIX 3: Correct indentation in the f-string
         mentor_message = f"""📩 NEW CONNECTION REQUEST
 
-    👤 Username: {username}
-    🆔 User ID: {message.chat.id}
-    ⏰ Time: {message.date}
+👤 Username: {username}
+🆔 User ID: {message.chat.id}
+⏰ Time: {message.date}
 
-    📝 Please contact them!"""
-            
+📝 Please contact them!"""
+        
+        # FIX 4: Send to mentor (you)
         bot.send_message(MENTOR_CHAT_ID, mentor_message)
-            
-            # Confirm to user
+        
+        # Confirm to user
         bot.send_message(message.chat.id, f"✅ Great! A mentor will reach out to you soon at {username}. God bless! 🙏")
         
     except Exception as e:
@@ -143,12 +99,12 @@ def assign_mentor(message):
     if message.chat.id in waiting_for_mentor_username:
         del waiting_for_mentor_username[message.chat.id]
         
-#no mentor needed function
+# no mentor needed function
 @bot.message_handler(commands=['no'])
 def no_mentor(message):
-    bot.send_message(message.chat.id, "No problem! Feel free to explore the resources here at your own pace. If you ever need guidance, we're here for you. God bless! 🙏" )
+    bot.send_message(message.chat.id, "No problem! Feel free to explore the resources here at your own pace. If you ever need guidance, we're here for you. God bless! 🙏")
 
-#help/about command    
+# help/about command    
 @bot.message_handler(commands=['help', 'about'])
 def show_help(message):
     help_text = """🤖 What can this bot do?
@@ -173,30 +129,24 @@ def show_help(message):
 3. Or type commands directly
 
 ❤️ Jesus Loves All"""
-    #reply with help text
+    
+    # reply with help text
     bot.send_message(message.chat.id, help_text)
     
-#chat history placeholder
+# chat history placeholder
 @bot.message_handler(commands=['chat_history'])
 def chat_history(message):
-    #chat history variable
-    chat_history_text = "Your chat history feature is under development." \
-                        "It will be available soon! In the meantime, " \
-                        "you can start a new conversation."
+    # chat history variable
+    chat_history_text = "Your chat history feature is under development. It will be available soon! In the meantime, you can start a new conversation."
     bot.send_message(message.chat.id, chat_history_text)
 
- 
-
-#buttons to handle different user choices
+# buttons to handle different user choices
 @bot.message_handler(func=lambda message: True)
-
-#handle each button press
 def check_button(message):
-    #1.connect to counseling
+    # FIX 5: Remove the incorrect if/elif inside "accept jesus" handler
     if message.text == "I want someone to talk to":
         bot.send_message(message.chat.id, f"Thank you for reaching out. Please connect with our counseling bot: {counseling_bot}.")
 
-    #2.learn about jesus christ
     elif message.text == "I want to know more about jesus christ":
         response = """Who is Jesus? Understanding the Path to Peace
 1. The Universal Reality
@@ -223,7 +173,6 @@ A Simple Prayer to Start:
 """
         bot.send_message(message.chat.id, response)
     
-    #3.accept jesus christ
     elif message.text == "I want to accept jesus christ as lord and my savior":
         response = """How to Accept Jesus as Your Lord and Savior:
 
@@ -243,33 +192,12 @@ would you like some guidance on what to do next?
 /no - I do not need a mentor's guidance
 """
         bot.send_message(message.chat.id, response)
-        if message.text == "yes":
-            assign_mentor(message)
-        elif message.text == "no":
-            no_mentor(message)
-            response = """Bible Study Plan Suggestions:
+        # FIX 6: Remove these lines - they don't work here
+        # if message.text == "yes":
+        #     assign_mentor(message)
+        # elif message.text == "no":
+        #     no_mentor(message)
 
-📖 For Beginners:
-1. Start with the Gospel of John
-2. Read Psalms for encouragement
-3. Study the Book of Romans
-
-📖 30-Day Plan:
-• Days 1-7: Gospel of Mark
-• Days 8-15: Psalms 1-30
-• Days 16-23: Book of Acts
-• Days 24-30: Philippians & James
-
-📖 Topics to Study:
-• Love (1 Corinthians 13)
-• Faith (Hebrews 11)
-• Prayer (Matthew 6:5-15)
-• Salvation (Ephesians 2:8-9)
-
-Would you like a specific plan or have questions?"""
-        bot.send_message(message.chat.id, response)
-
-    #4.bible study plan
     elif message.text == "I want bible study plan":
         response = """Bible Study Plan Suggestions:
 
@@ -293,12 +221,11 @@ Would you like a specific plan or have questions?"""
 Would you like a specific plan or have questions?"""
         bot.send_message(message.chat.id, response)
     
-    #5.mistake button
     elif message.text == "I pressed it by mistake":
         bot.send_message(message.chat.id, "No problem! 😊 You can always press /start to see the options again or choose what you really need.", reply_markup=reply_keyboard)
     
     else:
         bot.send_message(message.chat.id, "I don't understand. Please press one of the buttons below or use /start to see options.", reply_markup=reply_keyboard)
 
-#start the bot
+# start the bot
 bot.polling()
